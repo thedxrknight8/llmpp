@@ -1,5 +1,4 @@
-#ifndef MATRIX_H
-#define MATRIX_H
+#pragma once
 
 #include <stdlib.h>
 
@@ -23,11 +22,4 @@ int matmul_ikj(matrix* dest, const matrix *a, const matrix *b);
 int matmul_tiled(matrix* dest, const matrix *a, const matrix *b, int T);
 int matvec(matrix *dest, const matrix *a, const matrix *b);
 
-int softmax(matrix* dest, const matrix* a, int axis);
-int layernorm(matrix* dest, const matrix* a, const float* gamma, const size_t gamma_length, const float* beta, const size_t beta_length, const float eps);
-int rmsnorm(matrix *dest, const matrix* a, const float* gamma, const size_t gamma_length, const float eps);
-int silu(matrix* dest, matrix* a);
-
 int transpose(matrix* dest, const matrix* src);
-
-#endif
