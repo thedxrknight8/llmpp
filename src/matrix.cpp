@@ -8,7 +8,7 @@
 
 int matrix_init(matrix *src, int rows, int cols) {
     if(src == NULL || rows <= 0 || cols <= 0) {
-        return 0;
+        throw std::invalid_argument("[matrix.matrix_init] invalid arguments.");
     }
 
     float* data = new float[rows * cols];
@@ -20,7 +20,7 @@ int matrix_init(matrix *src, int rows, int cols) {
 }
 
 int matrix_fill_random(matrix *src) {
-    if(src == NULL || src->data == NULL) {return 0;}
+    if(src == NULL || src->data == NULL) {throw std::invalid_argument("[matrix.matrix_fill_random] invalid arguments.");}
     for(size_t i = 0; i < src->rows; i++) {
         for(size_t j = 0; j < src->cols; j++) {
             src->data[i * src->cols + j] = (float)((double)rand() / (double) RAND_MAX);
@@ -31,7 +31,7 @@ int matrix_fill_random(matrix *src) {
 }
 
 int matrix_fill_zeroes(matrix *src) {
-    if(src == NULL || src->data == NULL) {return 0;}
+    if(src == NULL || src->data == NULL) {throw std::invalid_argument("[matrix.matrix_fill_zeroes] invalid arguments.");}
     for(size_t i = 0; i < src->rows; i++) {
         for(size_t j = 0; j < src->cols; j++) {
             src->data[i * src->cols + j] = 0.0f;
@@ -43,7 +43,7 @@ int matrix_fill_zeroes(matrix *src) {
 
 int matrix_destroy(matrix *src) {
     if(src == NULL || src->data == NULL) {
-        return 0;
+        throw std::invalid_argument("[matrix.matrix_destroy] invalid arguments.");
     }
 
     delete[] src->data;
@@ -63,14 +63,14 @@ void print_matrix(const matrix *src) {
 }
 
 int matrix_set_data(matrix* src, float* data, size_t data_size) {
-    if(data == NULL || src == NULL || src->data == NULL || src->rows * src->cols != data_size) {return 0;}
+    if(data == NULL || src == NULL || src->data == NULL || src->rows * src->cols != data_size) {throw std::invalid_argument("[matrix.set_data] invalid arguments.");}
     src->data = data;
     return 1;
 }
 
 int matrix_compare(const matrix* lhs, const matrix* rhs) {
-    if(lhs == NULL || rhs == NULL || lhs->data == NULL || rhs->data == NULL) {return 0;}
-    if(lhs->rows != rhs->rows || lhs->cols != rhs->cols) {return 0;}
+    if(lhs == NULL || rhs == NULL || lhs->data == NULL || rhs->data == NULL) {throw std::invalid_argument("[matrix.matrix_compare] invalid arguments.");}
+    if(lhs->rows != rhs->rows || lhs->cols != rhs->cols) {throw std::invalid_argument("[matrix.matrix_fill_random] invalid dimensions.");}
 
     for(size_t i = 0; i < lhs->rows; i++) {
         for(size_t j = 0; j < lhs->cols; j++) {
@@ -85,8 +85,8 @@ int matrix_compare(const matrix* lhs, const matrix* rhs) {
 // ---- MATRIX ADD ----
 
 int matrix_add_ij(matrix *dest, const matrix *a, const matrix *b) {
-    if(dest == NULL || dest->data == NULL || a == NULL || b == NULL || a->data == NULL || b->data == NULL) {return 0;}
-    if(a->cols != b->cols || a->rows != b->rows) {return 0;}
+    if(dest == NULL || dest->data == NULL || a == NULL || b == NULL || a->data == NULL || b->data == NULL) {throw std::invalid_argument("[matrix.matrix_add_ij] invalid arguments.");}
+    if(a->cols != b->cols || a->rows != b->rows) {throw std::invalid_argument("[matrix.matrix_add_ij] invalid dimensions.");}
     if(dest->rows != b->rows || dest->cols != b->cols) {return 0;}
 
     for(size_t i = 0; i < a->rows; i++) {
@@ -101,9 +101,9 @@ int matrix_add_ij(matrix *dest, const matrix *a, const matrix *b) {
 // ---- MATRIX MULTIPlY ----
 
 int matmul_ikj(matrix* dest, const matrix *a, const matrix *b) {
-    if(dest == NULL || dest->data == NULL || a == NULL || b == NULL || a->data == NULL || b->data == NULL) {return 0;}
-    if(a->cols != b->rows || dest->rows != a->rows || dest->cols != b->cols) {return 0;}
-    if(dest == a || dest == b) {return 0;}
+    if(dest == NULL || dest->data == NULL || a == NULL || b == NULL || a->data == NULL || b->data == NULL) {throw std::invalid_argument("[matrix.matmul_ikj] invalid arguments.");}
+    if(a->cols != b->rows || dest->rows != a->rows || dest->cols != b->cols) {throw std::invalid_argument("[matrix.matrix_add_ij] invalid dimensions.");}
+    if(dest == a || dest == b) {throw std::invalid_argument("[matrix.matrix_add_ij] `dest` being reused.");}
 
     for(size_t i = 0; i < dest->rows; i++) {
         for(size_t k = 0; k < a->cols; k++) {
@@ -117,8 +117,8 @@ int matmul_ikj(matrix* dest, const matrix *a, const matrix *b) {
 }
 
 int matmul_tiled(matrix *dest, const matrix *a, const matrix *b, int T) {
-    if(dest == NULL || a == NULL || b == NULL || T <= 0 || dest->data == NULL || a->data == NULL || b->data == NULL){return 0;}
-    if(a->cols != b->rows || dest->rows != a->rows || dest->cols != b->cols) {return 0;}
+    if(dest == NULL || a == NULL || b == NULL || T <= 0 || dest->data == NULL || a->data == NULL || b->data == NULL){throw std::invalid_argument("[matrix.matmul_tiled] invalid arguments.");}
+    if(a->cols != b->rows || dest->rows != a->rows || dest->cols != b->cols) {throw std::invalid_argument("[matrix.matmul_tiled] invalid dimensions.");}
     for(size_t ii = 0; ii < a->rows; ii += T) {
         size_t i_end = (ii + T < a->rows) ? ii + T : a->rows;
         for(size_t jj = 0; jj < b->cols; jj += T) {
@@ -140,8 +140,8 @@ int matmul_tiled(matrix *dest, const matrix *a, const matrix *b, int T) {
 }
 
 int matvec(matrix *dest, const matrix *a, const matrix *b) {
-    if(dest == NULL || a == NULL || b == NULL || dest->data == NULL || a->data == NULL || b->data == NULL){return 0;}
-    if(a->cols != b->rows || dest->rows != a->rows || dest->cols != b->cols || b->cols != 1) {return 0;}
+    if(dest == NULL || a == NULL || b == NULL || dest->data == NULL || a->data == NULL || b->data == NULL){throw std::invalid_argument("[matrix.matvec] invalid arguments.");}
+    if(a->cols != b->rows || dest->rows != a->rows || dest->cols != b->cols || b->cols != 1) {throw std::invalid_argument("[matrix.matvec] invalid dimensions.");}
 
     
     for(size_t i = 0; i < a->rows; i++) {
@@ -158,8 +158,8 @@ int matvec(matrix *dest, const matrix *a, const matrix *b) {
 // ---- ML OPS ----
 
 int softmax(matrix* dest, const matrix* a, int axis) {
-    if(dest == NULL || a == NULL || dest->data == NULL || a->data == NULL) {return 0;}
-    if(dest->rows != a->rows || dest->cols != a->cols) {return 0;}
+    if(dest == NULL || a == NULL || dest->data == NULL || a->data == NULL) {throw std::invalid_argument("[matrix.softmax] invalid arguments.");}
+    if(dest->rows != a->rows || dest->cols != a->cols) {throw std::invalid_argument("[matrix.softmax] invalid dimensions.");}
     
     if(axis == 0) { // ROW-AXIS
         for(size_t i = 0; i < a->rows; i++) {
@@ -219,8 +219,8 @@ int softmax(matrix* dest, const matrix* a, int axis) {
 }
 
 int layernorm(matrix *dest, const matrix *a, const float* gamma, const size_t gamma_length, const float* beta, const size_t beta_length, const float eps) {
-    if(dest == NULL || gamma == NULL || beta == NULL || a == NULL || dest->data == NULL || a->data == NULL) {return 0;}
-    if(gamma_length != a->cols || beta_length != a->cols || eps < 0 || !isfinite(eps) || dest->rows != a->rows || dest->cols != a->cols) {return 0;}
+    if(dest == NULL || gamma == NULL || beta == NULL || a == NULL || dest->data == NULL || a->data == NULL) {throw std::invalid_argument("[matrix.layernorm] invalid arguments.");}
+    if(gamma_length != a->cols || beta_length != a->cols || eps < 0 || !isfinite(eps) || dest->rows != a->rows || dest->cols != a->cols) {throw std::invalid_argument("[matrix.layernorm] invalid params.");}
 
     for(size_t i = 0; i < a->rows; i++) {
         float mean = 0.0f;
@@ -248,8 +248,8 @@ int layernorm(matrix *dest, const matrix *a, const float* gamma, const size_t ga
 }
 
 int rmsnorm(matrix *dest, const matrix* a, const float* gamma, const size_t gamma_length, const float eps) {
-    if(dest == NULL || dest->data == NULL || a == NULL || a->data == NULL || gamma == NULL) {return 0;}
-    if(dest->cols != a->cols || dest->rows != a->rows || gamma_length != a->cols || eps < 0 || !isfinite(eps)) {return 0;}
+    if(dest == NULL || dest->data == NULL || a == NULL || a->data == NULL || gamma == NULL) {throw std::invalid_argument("[matrix.rmsnorm] invalid arguments.");}
+    if(dest->cols != a->cols || dest->rows != a->rows || gamma_length != a->cols || eps < 0 || !isfinite(eps)) {throw std::invalid_argument("[matrix.rmsnorm] invalid params.");}
 
     for(size_t i = 0; i < a->rows; i++) {
         float r = 0.0f;
@@ -270,8 +270,8 @@ int rmsnorm(matrix *dest, const matrix* a, const float* gamma, const size_t gamm
 }
 
 int silu(matrix *dest, matrix *a) {
-    if(dest == NULL || a == NULL || dest->data == NULL || a->data == NULL) {return 0;}
-    if(dest->cols != a->cols || dest->rows != a->rows) {return 0;}
+    if(dest == NULL || a == NULL || dest->data == NULL || a->data == NULL) {throw std::invalid_argument("[matrix.silu] invalid arguments.");}
+    if(dest->cols != a->cols || dest->rows != a->rows) {throw std::invalid_argument("[matrix.silu] invalid params.");}
 
     for(size_t i = 0; i < dest->rows; i++) {
         for(size_t j = 0; j < dest->cols; j++) {
@@ -285,8 +285,8 @@ int silu(matrix *dest, matrix *a) {
 // ---- TRANSPOSE ----
 
 int transpose(matrix *dest, const matrix *src) {
-    if(dest == NULL || src == NULL || dest->data == NULL || src->data == NULL) {return 0;}
-    if(dest->rows != src->cols || dest->cols != src->rows) {return 0;}
+    if(dest == NULL || src == NULL || dest->data == NULL || src->data == NULL) {throw std::invalid_argument("[matrix.tranpose] invalid arguments.");}
+    if(dest->rows != src->cols || dest->cols != src->rows) {throw std::invalid_argument("[matrix.transpose] invalid dimensions.");}
 
     for(size_t i = 0; i < dest->rows; i++) {
         for(size_t j = 0; j < dest->cols; j++) {
