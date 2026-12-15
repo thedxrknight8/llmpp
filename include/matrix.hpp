@@ -9,7 +9,7 @@ typedef struct matrix {
 } matrix;
 
 int matrix_init(matrix* src, int rows, int cols);
-int matrix_fill_random(matrix* src);
+int matrix_fill_random(matrix* src, float lo = 0.0f, float hi = 1.0f);
 int matrix_fill_zeroes(matrix* src);
 int matrix_set_data(matrix* src, float* data, size_t data_size);
 int matrix_destroy(matrix* src);

@@ -19,11 +19,12 @@ int matrix_init(matrix *src, int rows, int cols) {
     return 1;
 }
 
-int matrix_fill_random(matrix *src) {
-    if(src == NULL || src->data == NULL) {throw std::invalid_argument("[matrix.matrix_fill_random] invalid arguments.");}
+int matrix_fill_random(matrix *src, float lo, float hi) {
+    if(src == NULL || src->data == NULL || hi < lo) {throw std::invalid_argument("[matrix.matrix_fill_random] invalid arguments.");}
     for(size_t i = 0; i < src->rows; i++) {
         for(size_t j = 0; j < src->cols; j++) {
-            src->data[i * src->cols + j] = (float)((double)rand() / (double) RAND_MAX);
+            float r = (float)((double)rand() / (double) RAND_MAX);
+            src->data[i * src->cols + j] = lo + (hi - lo) * r;
         }
     }
 

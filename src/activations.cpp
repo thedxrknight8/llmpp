@@ -85,7 +85,7 @@ int Activations::gelu(matrix* dest, const matrix* a) {
         for(size_t j = 0; j < dest->cols; j++) {
             float x = a->data[i * dest->cols + j];
             float inner = SQRT_OVER_2PI * (x + 0.044715f * x * x * x);
-            float gate = 0.5f + (1 + std::tanh(inner));
+            float gate = 0.5f * (1.0f + std::tanhf(inner));
             dest->data[i * dest->cols + j] = x * gate;
         }
     }
