@@ -1,5 +1,6 @@
 #include "norms.hpp"
-#include <algorithm>
+#include <cmath>
+#include <stdexcept>
 
 int Norms::layernorm(matrix *dest, const matrix *a, const float* gamma, const size_t gamma_length, const float* beta, const size_t beta_length, const float eps) {
     if(dest == NULL || gamma == NULL || beta == NULL || a == NULL || dest->data == NULL || a->data == NULL) {throw std::invalid_argument("[matrix.layernorm] invalid arguments.");}

@@ -1,10 +1,10 @@
 #include "matrix.hpp"
-#include <algorithm>
+#include <math.h>
+#include <stdexcept>
 #include <assert.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include <math.h>
 
 int matrix_init(matrix *src, int rows, int cols) {
     if(src == NULL || rows <= 0 || cols <= 0) {
