@@ -5,10 +5,10 @@
 #include <time.h>
 #include <stdexcept>
 
-const int INPUT_FEATURES = 3;
-const int OUTPUT_FEATURES = 4;
+const int INPUT_FEATURES = 1024;
+const int OUTPUT_FEATURES = 2048;
 
-int BATCH_SIZE = 1;
+int BATCH_SIZE = 4;
 
 int main(void) {
 
@@ -21,17 +21,17 @@ int main(void) {
 
         matrix input = {};
         matrix_init(&input, INPUT_FEATURES, BATCH_SIZE);
-        float* input_data = new float[3]{1.0, 2.0, -1.0};
-        if(!matrix_set_data(&input, input_data, 3)) {
+
+        if(!matrix_fill_random(&input)) {
             throw std::runtime_error("[main] `input_data` and `input` have improper dimensions.");
         }
 
         matrix output = {};
         matrix_init(&output, OUTPUT_FEATURES, BATCH_SIZE);
-        matrix_fill_random(&output);
+        matrix_fill_zeroes(&output);
 
         start = clock();
-        int result = linear_layer.forward_pass(&input, &output);
+        int result = linear_layer.forward(&input, &output);
         end = clock();
         if(result == 0) {
             throw std::runtime_error("[main] [linear_layer.forward_pass] doesn't work.");

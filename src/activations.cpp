@@ -76,3 +76,20 @@ int Activations::silu(matrix *dest, const matrix *a) {
     return 1;
 }
 
+int Activations::gelu(matrix* dest, const matrix* a) {
+    if(a == NULL || a->data == NULL || dest == NULL || dest->data == NULL) {throw std::invalid_argument("[matrix.gelu] invalid arguments.");}
+    if(dest->rows != a->rows || dest->cols != a->cols) {throw std::invalid_argument("[matrix.gelu] invalid dimensions.");}
+
+    const float SQRT_OVER_2PI = 0.7978845608028654f;
+    for(size_t i = 0; i < dest->rows; i++) {
+        for(size_t j = 0; j < dest->cols; j++) {
+            float x = a->data[i * dest->cols + j];
+            float inner = SQRT_OVER_2PI * (x + 0.044715f * x * x * x);
+            float gate = 0.5f + (1 + std::tanh(inner));
+            dest->data[i * dest->cols + j] = x * gate;
+        }
+    }
+
+    return 1;
+}
+

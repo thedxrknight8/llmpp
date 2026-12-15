@@ -12,7 +12,7 @@ class Linear {
     public:
         Linear(int in_features, int out_features);
         ~Linear();
-        int forward_pass(matrix* x, matrix* o);
+        int forward(matrix* x, matrix* o);
 
         Linear(const Linear&) = delete;
         Linear& operator=(const Linear&) = delete;

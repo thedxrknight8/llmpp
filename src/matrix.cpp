@@ -170,6 +170,3 @@ int transpose(matrix *dest, const matrix *src) {
     return 1;
 }
 
-
-
-
