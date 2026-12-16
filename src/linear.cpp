@@ -4,24 +4,24 @@
 #include <cstdio>
 #include <stdexcept>
 
-Linear::Linear(int in_features, int out_features) {
-    if(in_features <= 0 || out_features <= 0) {
-        throw std::invalid_argument("[Linear] invalid arguments.");
+Linear::Linear(const Loader& loader, const std::string& prefix) {
+    
+    tensor_info weight_info = loader.get(prefix + ".weight");
+    if(weight_info.shape.size() != 2 || weight_info.nbytes != (size_t)weight_info.shape[0] * weight_info.shape[1] * sizeof(float)) {
+        throw std::runtime_error("[Linear] not correct shape for weight_info");
     }
-
-    matrix_init(&this->weights, in_features, out_features);
-    if(!matrix_fill_random(&this->weights, -1.0f, 1.0f)) {
-        throw std::runtime_error("[Linear] `bias` runs into `matrix_fill_random` error.");
+    matrix_init(&this->weights, weight_info.shape[0], weight_info.shape[1]);
+    std::memcpy(this->weights.data, weight_info.start_mem_addr, weight_info.nbytes); // copy the bytes over directly
+    
+    tensor_info bias_info = loader.get(prefix + ".bias");
+    if(bias_info.shape.size() != 1 || bias_info.shape[0] != weight_info.shape[1] || bias_info.nbytes != (size_t)bias_info.shape[0] * sizeof(float)) {
+        throw std::runtime_error("[Linear] weight mismatch in dimensions or size");
     }
+    matrix_init(&this->bias, 1, bias_info.shape[0]);
+    std::memcpy(this->bias.data, bias_info.start_mem_addr, bias_info.nbytes);
 
-    matrix_init(&this->bias, 1, out_features);
-
-    if(!matrix_fill_random(&this->bias)) {
-        throw std::runtime_error("[Linear] `bias` runs into `matrix_fill_random` error.");
-    }
-
-    this->in_features = in_features;
-    this->out_features = out_features;
+    this->in_features = weight_info.shape[0];
+    this->out_features = weight_info.shape[1];
 }
 
 Linear::~Linear() {

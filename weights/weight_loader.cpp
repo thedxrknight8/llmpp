@@ -8,6 +8,18 @@
 #include <cstring>
 
 Loader::Loader(const std::string& file_path) {
+    // open the file using `open` with a READONLY flag
+    // then get the size of the file -> this is because you want to mmap the entire file
+    // contents into memory
+    // call this mmap function and store the starting byte address into some base address
+    // then, get the size of the header; you use the next 8 bytes for this (safetensors format)
+    // then starting from base + 8, use the next n bytes which you got for the header which is json
+    // using nlohmann for this
+    // then finally, for each key and entry (layer_name: shape, data_offsets), store as tensor_info object
+    // and then add to your map with key = layer_name and tensor_info object as the value
+    // this means that you can index your map for any particular weight object and store as a `matrix` time comes
+    // NOTE: you don't want to store __metadata__
+    
     int fd = open(file_path.c_str(), O_RDONLY);
 
     if(fd == -1) {
@@ -34,21 +46,19 @@ Loader::Loader(const std::string& file_path) {
     memcpy(&header_len, this->base_addr, 8);
     nlohmann::json h = nlohmann::json::parse(this->base_addr + 8, this->base_addr + 8 + header_len);
 
-    for(auto& [key, entry]: h.items()) {
+    for(const auto& [key, entry]: h.items()) {
         if(key == "__metadata__") continue;
 
         tensor_info t;
-        t.shape = entry["shape"].get<std::vector<size_t>>();
-        size_t start_addr = entry["data_offsets"][0].get<size_t>();
-        size_t end_addr = entry["data_offsets"][1].get<size_t>();
+        t.shape = entry.at("shape").get<std::vector<size_t>>();
+        size_t start_addr = entry.at("data_offsets")[0].get<size_t>();
+        size_t end_addr = entry.at("data_offsets")[1].get<size_t>();
 
         t.start_mem_addr = this->base_addr + 8 + header_len + start_addr;
         t.nbytes = end_addr - start_addr;
 
         this->tensors.emplace(key, t);
     }
-
-    printf("%zu", this->tensors.size());
 }
 
 Loader::~Loader() {
@@ -72,17 +82,7 @@ tensor_info Loader::get(const std::string &layer_name) const {
 
 
 // Loader::Loader(const std::string& file_path) {
-//     // open the file using `open` with a READONLY flag
-//     // then get the size of the file -> this is because you want to mmap the entire file
-//     // contents into memory
-//     // call this mmap function and store the starting byte address into some base address
-//     // then, get the size of the header; you use the next 8 bytes for this (safetensors format)
-//     // then starting from base + 8, use the next n bytes which you got for the header which is json
-//     // using nlohmann for this
-//     // then finally, for each key and entry (layer_name: shape, data_offsets), store as tensor_info object
-//     // and then add to your map with key = layer_name and tensor_info object as the value
-//     // this means that you can index your map for any particular weight object and store as a `matrix` time comes
-//     // NOTE: you don't want to store __metadata__
+//     
 
 //     int fd = open(file_path.c_str(), O_RDONLY);
 //     if(fd == -1) {

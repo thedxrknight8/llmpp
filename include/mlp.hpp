@@ -2,6 +2,7 @@
 
 #include "linear.hpp"
 #include "matrix.hpp"
+#include "weight_loader.hpp"
 
 class MLP {
     private:
@@ -12,12 +13,7 @@ class MLP {
         Linear fc2;
     
     public:
-        MLP(int input_dim, int upsample_dim) : 
-            input_dim(input_dim),
-            upsample_dim(upsample_dim),
-            fc1(input_dim, upsample_dim), 
-            fc2(upsample_dim, input_dim) {}
-
+        MLP(const Loader& loader, const std::string& prefix);
         ~MLP() = default;
         int forward(matrix* x, matrix* o);
 };

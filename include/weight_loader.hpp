@@ -14,8 +14,6 @@ typedef struct tensor_info {
     std::vector<size_t> shape;
     const uint8_t* start_mem_addr; // where the tensor's bytes start
     size_t nbytes; // how many bytes
-
-    size_t numel() const; 
 } tensor_info;
 
 
