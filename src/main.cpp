@@ -1,5 +1,6 @@
 #include "matrix.hpp"
 #include "mlp.hpp"
+#include "weight_loader.hpp"
 #include <cstdio>
 #include <ctime>
 #include <time.h>
@@ -17,33 +18,35 @@ int main(void) {
     MLP mlp(INPUT_FEATURES, UPSAMPLE_DIM);
     // linear_layer.forward_pass(&input, &output); // warm-up; cold-start avoidance (somewhat)
 
-    for(int i = 0; i < 5; i++) {
+    // for(int i = 0; i < 5; i++) {
 
-        matrix input = {};
-        matrix_init(&input, SEQ_LENGTH, INPUT_FEATURES);
+    //     matrix input = {};
+    //     matrix_init(&input, SEQ_LENGTH, INPUT_FEATURES);
 
-        if(!matrix_fill_random(&input)) {
-            throw std::runtime_error("[main] `input_data` and `input` have improper dimensions.");
-        }
+    //     if(!matrix_fill_random(&input)) {
+    //         throw std::runtime_error("[main] `input_data` and `input` have improper dimensions.");
+    //     }
 
-        matrix output = {};
-        matrix_init(&output, SEQ_LENGTH, INPUT_FEATURES);
-        matrix_fill_zeroes(&output);
+    //     matrix output = {};
+    //     matrix_init(&output, SEQ_LENGTH, INPUT_FEATURES);
+    //     matrix_fill_zeroes(&output);
 
-        start = clock();
-        int result = mlp.forward(&input, &output);
-        end = clock();
-        if(result == 0) {
-            throw std::runtime_error("[main] [mlp.forward] doesn't work.");
-        }
-        double forward_pass_clock = ((double) (end - start)) / CLOCKS_PER_SEC;
+    //     start = clock();
+    //     int result = mlp.forward(&input, &output);
+    //     end = clock();
+    //     if(result == 0) {
+    //         throw std::runtime_error("[main] [mlp.forward] doesn't work.");
+    //     }
+    //     double forward_pass_clock = ((double) (end - start)) / CLOCKS_PER_SEC;
         
-        printf("RUN #%d - [mlp.forward_pass] - SEQ_LENGTH = %d, INPUT_FEATURES = %d, OUTPUT_FEATURES = %d - %f seconds\n", i + 1, SEQ_LENGTH, INPUT_FEATURES, OUTPUT_FEATURES, forward_pass_clock);
-        fflush(stdout);
-;
-        matrix_destroy(&input);
-        matrix_destroy(&output);
-    }
+    //     printf("RUN #%d - [mlp.forward_pass] - SEQ_LENGTH = %d, INPUT_FEATURES = %d, OUTPUT_FEATURES = %d - %f seconds\n", i + 1, SEQ_LENGTH, INPUT_FEATURES, OUTPUT_FEATURES, forward_pass_clock);
+    //     fflush(stdout);
+
+    //     matrix_destroy(&input);
+    //     matrix_destroy(&output);
+    // }
+
+    Loader loader("weights/model.safetensors");
 
     return 0;
 }
