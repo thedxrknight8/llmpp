@@ -16,4 +16,7 @@ class MLP {
         MLP(const Loader& loader, const std::string& prefix);
         ~MLP() = default;
         int forward(matrix* x, matrix* o);
+
+        MLP(const MLP&) = delete;
+        MLP& operator=(const MLP&) = delete;
 };

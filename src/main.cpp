@@ -1,3 +1,4 @@
+#include "embeddings.hpp"
 #include "matrix.hpp"
 #include "mlp.hpp"
 #include "weight_loader.hpp"
@@ -11,6 +12,14 @@ const int SEQ_LENGTH = 1024;
 int main(void) {
 
     Loader loader("weights/model.safetensors");
+
+    matrix token_embedding{};
+    matrix_init(&token_embedding, 1, 768);
+
+    Embedding token_embeddings(loader, "wte");
+    token_embeddings.get(0, &token_embedding);
+    print_matrix(&token_embedding);
+
     MLP mlp(loader, "h.0.mlp");
     
     // linear_layer.forward_pass(&input, &output); // warm-up; cold-start avoidance (somewhat)

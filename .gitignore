@@ -54,6 +54,7 @@ dkms.conf
 model.safetensors
 
 tests/mlp_ref.txt
+tests/*_embeddings_ref.txt
 
 .venv/
 venv/
