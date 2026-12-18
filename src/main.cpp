@@ -10,23 +10,9 @@ const int SEQ_LENGTH = 1024;
 
 int main(void) {
 
-    clock_t start, end;
-
     Loader loader("weights/model.safetensors");
-
     MLP mlp(loader, "h.0.mlp");
-
-    matrix i{};
-    matrix o{};
-    matrix_init(&i, SEQ_LENGTH, 768);
-    matrix_fill_random(&i);
-    matrix_init(&o, SEQ_LENGTH, 768);
-    matrix_fill_zeroes(&o);
-    start = clock();
-    mlp.forward(&i, &o);
-    end = clock();
-    float time = ((float) (end - start)) / CLOCKS_PER_SEC;
-    printf("%f", time);
+    
     // linear_layer.forward_pass(&input, &output); // warm-up; cold-start avoidance (somewhat)
 
     // for(int i = 0; i < 5; i++) {
@@ -58,6 +44,7 @@ int main(void) {
     // }
 
     // pass the loader and the specified layer for each block
+    
 
     return 0;
 }
