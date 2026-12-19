@@ -1,13 +1,22 @@
 #pragma once
 
 #include "matrix.hpp"
+#include "weight_loader.hpp"
 
-enum NormType {
-    LayerNorm, 
-    RMSNorm
+class LayerNorm {
+    private:
+        matrix gamma;
+        matrix beta;
+        float eps;
+    
+        int feature_size;
+    public:
+        LayerNorm(const Loader& loader, const std::string& prefix, const float eps = 1e-5);
+        ~LayerNorm();
+        int apply(matrix* src, matrix* o);
+
 };
 
-namespace Norms {
-    int layernorm(matrix* dest, const matrix* a, const float* gamma, const size_t gamma_length, const float* beta, const size_t beta_length, const float eps);
-    int rmsnorm(matrix *dest, const matrix* a, const float* gamma, const size_t gamma_length, const float eps);
-}
+class RMSNorm {
+
+};

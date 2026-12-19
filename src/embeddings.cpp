@@ -23,9 +23,26 @@ Embedding::~Embedding() {
 }
 
 int Embedding::get(size_t index, matrix* o) {
-    if(index < 0 || index >= this->tokens || o == NULL || o->data == NULL) {throw std::invalid_argument("[Embedding.get] invalid dimensions or arguments.");}
-    if(o->cols != this->embedding_size) {throw std::invalid_argument("[Embedding.get] dimensions mismatch.");}
+    if(index < 0 || index >= this->tokens || o == NULL || o->data == NULL) {throw std::invalid_argument("[Embedding.get (index)] invalid dimensions or arguments.");}
+    if(o->cols != this->embedding_size) {throw std::invalid_argument("[Embedding.get (index)] dimensions mismatch.");}
 
     std::memcpy(o->data, this->weights.data + index * this->embedding_size, this->embedding_size * sizeof(float));
+    return 1;
+}
+
+int Embedding::get(std::vector<size_t> ids, matrix* o) {
+    if(ids.size() < 1 || o == NULL || o->data == NULL) {throw std::invalid_argument("[Embedding.get (ids)] invalid dimensions or arguments.");}
+    if(ids.size() != o->rows || o->cols != this->embedding_size) {throw std::invalid_argument("[Embedding.get (index)] dimensions mismatch.");}
+
+    for(auto& id: ids) {
+        if(id >= this->tokens) {
+            throw std::invalid_argument("[Embedding.get (index)] token id exceeded range.");
+        }
+    }
+
+    for(size_t i = 0; i < ids.size(); i++) {
+        std::memcpy(o->data + i * this->embedding_size, this->weights.data + ids[i] * this->embedding_size, this->embedding_size * sizeof(float));
+    }
+
     return 1;
 }

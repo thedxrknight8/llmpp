@@ -2,6 +2,7 @@
 
 #include <stdlib.h>
 #include <string>
+#include <vector>
 #include "matrix.hpp"
 #include "weight_loader.hpp"
 
@@ -22,6 +23,7 @@ class Embedding {
         Embedding(const Loader& loader, const std::string& prefix);
         ~Embedding();
         int get(size_t index, matrix* o); 
+        int get(std::vector<size_t> ids, matrix* o);
 
         Embedding(const Embedding&) = delete;
         Embedding& operator=(const Embedding&) = delete;
