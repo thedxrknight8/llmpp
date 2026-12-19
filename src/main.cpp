@@ -7,6 +7,7 @@
 #include <ctime>
 #include <time.h>
 #include <stdexcept>
+#include "attention_block.hpp"
 
 const int SEQ_LENGTH = 2;
 
@@ -29,10 +30,17 @@ int main(void) {
     LayerNorm ln1(loader, "h.0.ln_1");
     ln1.apply(&token_embedding, &post_ln);
 
-    // print_matrix(&post_ln);
+    matrix attention{};
+    matrix_init(&attention, SEQ_LENGTH, 768);
 
-    MLP mlp(loader, "h.0.mlp");
-    
+    Attention attention_block{loader, "h.0.attn"};
+    attention_block.forward(&post_ln, &attention);
+
+    print_matrix(&attention);
+
+    matrix_destroy(&attention);
+    matrix_destroy(&post_ln);
+    matrix_destroy(&token_embedding);
 
     return 0;
 }
