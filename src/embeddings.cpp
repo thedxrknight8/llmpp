@@ -64,6 +64,8 @@ int Embedding::greedy_decoding(matrix* src) {
     matrix transposed_weights{};
     matrix_init(&token_projections, 1, this->tokens);
     matrix_init(&transposed_weights, this->embedding_size, this->tokens);
+    matrix_fill_zeroes(&token_projections);
+    matrix_fill_zeroes(&transposed_weights);
 
     transpose(&transposed_weights, &weights);
     matmul_tiled(&token_projections, &last_token, &transposed_weights, 32);
@@ -77,6 +79,9 @@ int Embedding::greedy_decoding(matrix* src) {
             best_score = token_projections.data[logit_idx];
         }
     }
+
+    matrix_destroy(&token_projections);
+    matrix_destroy(&transposed_weights);
 
     return best_index;
 }
