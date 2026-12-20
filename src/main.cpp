@@ -1,77 +1,39 @@
-#include "embeddings.hpp"
-#include "matrix.hpp"
-#include "norms.hpp"
+#include "engine.hpp"
 #include "tiktoken.hpp"
 #include "weight_loader.hpp"
 #include <cstdio>
 #include <ctime>
-#include <numeric>
 #include <time.h>
 #include <string>
-#include "block.hpp"
-#include "tokenizer.hpp"
 
 const int NUM_HEADS = 12;
+const int EOS_TOKEN = 50256;
+const int MAX_TOKENS = 50;
 
 int main(void) {
-    Tokenizer tokenizer{};
+    Loader loader("weights/model.safetensors");
+    Engine engine(loader, "");
+
+    auto tokenizer = engine.get();
     auto enc = tokenizer.register_gpt2();
 
-    Loader loader("weights/model.safetensors");
-    Embedding token_embeddings(loader, "wte");
-    Embedding positional_embeddings(loader, "wpe");
-    LayerNorm ln_f(loader, "ln_f");
+    std::string prompt = "Hey GPT!";
+    int last_token = 0;
 
-    auto tokens = enc->encode("Don't start this with a space (token 198).");
-    std::vector<size_t> token_ids(tokens.begin(), tokens.end());
+    printf("Prompt: %s\n", prompt.c_str());
+    auto tokens = enc->encode(prompt);
 
-    std::vector<size_t> position_ids(token_ids.size());
-    std::iota(position_ids.begin(), position_ids.end(), 0);
+    for(int i = 0; i < MAX_TOKENS; i++) {
+        // you only want to print the last token that was spit out
+        last_token = engine.forward(tokens, 12);
+        if(last_token == EOS_TOKEN) {
+            break;
+        }
 
-    int seq_length = token_ids.size();
-    
-    int embedding_dim = token_embeddings.dim();
-    
-    matrix tok_emb{};
-    matrix pos_emb{};
-
-    matrix_init(&tok_emb, seq_length, embedding_dim);
-    matrix_init(&pos_emb, seq_length, embedding_dim);
-
-    token_embeddings.get(token_ids, &tok_emb);
-    positional_embeddings.get(position_ids, &pos_emb);
-
-    matrix src{};
-    matrix_init(&src, seq_length, embedding_dim);
-
-    matrix_add_ij(&src, &tok_emb, &pos_emb);
-
-    for(int i = 0; i < NUM_HEADS; i++) {
-        matrix output{};
-        matrix_init(&output, seq_length, embedding_dim);
-
-        Block block(loader, "h." + std::to_string(i));
-        block.forward(&src, &output);
-        matrix_set_data(&src, output.data, output.rows * output.cols);
-        matrix_destroy(&output);
+        tokens.push_back(last_token);
+        printf("%s", enc->decode({tokens.back()}).c_str());
+        fflush(stdout);
     }
-
-    matrix post_norm{};
-    matrix_init(&post_norm, seq_length, embedding_dim);
-
-    ln_f.apply(&src, &post_norm);
-
-    int index = token_embeddings.greedy_decoding(&post_norm);
-
-    tokens.push_back(index);
-    for(auto i: tokens) {
-        printf("%d\n", i);
-    }
-
-    matrix_destroy(&src);
-    matrix_destroy(&post_norm);
-    matrix_destroy(&tok_emb);
-    matrix_destroy(&pos_emb);
 
     return 0;
 }
