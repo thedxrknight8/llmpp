@@ -25,6 +25,10 @@ class Embedding {
         int get(size_t index, matrix* o); 
         int get(std::vector<size_t> ids, matrix* o);
 
+        int dim() {return this->embedding_size;}
+
+        int greedy_decoding(matrix* src);
+
         Embedding(const Embedding&) = delete;
         Embedding& operator=(const Embedding&) = delete;
 };

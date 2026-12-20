@@ -12,6 +12,7 @@ class Linear {
         int out_features;
     public:
         Linear(const Loader& loader, const std::string& prefix);
+        Linear(int in_features, int out_features);
         ~Linear();
         int forward(matrix* x, matrix* o);
         // w: in_features x out_features (row-major), b: 1 x out_features

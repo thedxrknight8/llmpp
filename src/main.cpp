@@ -1,46 +1,64 @@
 #include "embeddings.hpp"
 #include "matrix.hpp"
-#include "mlp.hpp"
 #include "norms.hpp"
 #include "weight_loader.hpp"
 #include <cstdio>
 #include <ctime>
 #include <time.h>
-#include <stdexcept>
-#include "attention_block.hpp"
+#include <string>
+#include "block.hpp"
 
 const int SEQ_LENGTH = 2;
+const int NUM_HEADS = 12;
 
 int main(void) {
 
     Loader loader("weights/model.safetensors");
 
-    matrix token_embedding{};
-    matrix_init(&token_embedding, SEQ_LENGTH, 768);
-
     Embedding token_embeddings(loader, "wte");
     Embedding positional_embeddings(loader, "wpe");
+    LayerNorm ln_f(loader, "ln_f");
+    
+    int embedding_dim = token_embeddings.dim();
+    
+    matrix tok_emb{};
+    matrix pos_emb{};
+
+    matrix_init(&tok_emb, SEQ_LENGTH, embedding_dim);
+    matrix_init(&pos_emb, SEQ_LENGTH, embedding_dim);
 
     std::vector<size_t> token_ids = {0, 1};
-    token_embeddings.get(token_ids, &token_embedding);
+    token_embeddings.get(token_ids, &tok_emb);
+    positional_embeddings.get(token_ids, &pos_emb);
 
-    matrix post_ln{};
-    matrix_init(&post_ln, SEQ_LENGTH, 768);
-    
-    LayerNorm ln1(loader, "h.0.ln_1");
-    ln1.apply(&token_embedding, &post_ln);
+    matrix src{};
+    matrix_init(&src, SEQ_LENGTH, embedding_dim);
 
-    matrix attention{};
-    matrix_init(&attention, SEQ_LENGTH, 768);
+    matrix_add_ij(&src, &tok_emb, &pos_emb);
 
-    Attention attention_block{loader, "h.0.attn"};
-    attention_block.forward(&post_ln, &attention);
+    for(int i = 0; i < NUM_HEADS; i++) {
+        matrix output{};
+        matrix_init(&output, SEQ_LENGTH, embedding_dim);
 
-    print_matrix(&attention);
+        Block block(loader, "h." + std::to_string(i));
+        block.forward(&src, &output);
+        matrix_set_data(&src, output.data, output.rows * output.cols);
+        matrix_destroy(&output);
+    }
 
-    matrix_destroy(&attention);
-    matrix_destroy(&post_ln);
-    matrix_destroy(&token_embedding);
+    matrix post_norm{};
+    matrix_init(&post_norm, SEQ_LENGTH, embedding_dim);
+
+    ln_f.apply(&src, &post_norm);
+
+    int index = token_embeddings.greedy_decoding(&post_norm);
+
+    printf("%d\n", index);  
+
+    matrix_destroy(&src);
+    matrix_destroy(&post_norm);
+    matrix_destroy(&tok_emb);
+    matrix_destroy(&pos_emb);
 
     return 0;
 }

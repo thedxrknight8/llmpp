@@ -1,4 +1,5 @@
 #include "embeddings.hpp"
+#include "matrix.hpp"
 #include "weight_loader.hpp"
 #include <cstring>
 #include <stdexcept>
@@ -32,7 +33,7 @@ int Embedding::get(size_t index, matrix* o) {
 
 int Embedding::get(std::vector<size_t> ids, matrix* o) {
     if(ids.size() < 1 || o == NULL || o->data == NULL) {throw std::invalid_argument("[Embedding.get (ids)] invalid dimensions or arguments.");}
-    if(ids.size() != o->rows || o->cols != this->embedding_size) {throw std::invalid_argument("[Embedding.get (index)] dimensions mismatch.");}
+    if(ids.size() != o->rows || o->cols != this->embedding_size) {throw std::invalid_argument("[Embedding.get (ids)] dimensions mismatch.");}
 
     for(auto& id: ids) {
         if(id >= this->tokens) {
@@ -45,4 +46,37 @@ int Embedding::get(std::vector<size_t> ids, matrix* o) {
     }
 
     return 1;
+}
+
+int Embedding::greedy_decoding(matrix* src) {
+    // get the last token and then, multiply the last token [1, 768]
+    // by the tranpose of the weight matrix [768, 50257] -> [1, 50257]
+    // then, you can just pick the highest value and return that index
+    if(src == NULL || src->data == NULL || src->cols != this->embedding_size) {throw std::invalid_argument("[Embedding.greedy_decoding] invalid arguments.");}
+
+    matrix last_token = {
+        1,
+        this->embedding_size, 
+        src->data + (src->rows - 1) * src->cols
+    };
+
+    matrix token_projections{};
+    matrix transposed_weights{};
+    matrix_init(&token_projections, 1, this->tokens);
+    matrix_init(&transposed_weights, this->embedding_size, this->tokens);
+
+    transpose(&transposed_weights, &weights);
+    matmul_tiled(&token_projections, &last_token, &transposed_weights, 32);
+
+    int best_index = -1;
+    float best_score = -INFINITY;
+
+    for(int logit_idx = 0; logit_idx < this->tokens; logit_idx++) {
+        if(best_score < token_projections.data[logit_idx]) {
+            best_index = logit_idx;
+            best_score = token_projections.data[logit_idx];
+        }
+    }
+
+    return best_index;
 }

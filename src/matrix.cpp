@@ -65,7 +65,11 @@ void print_matrix(const matrix *src) {
 
 int matrix_set_data(matrix* src, float* data, size_t data_size) {
     if(data == NULL || src == NULL || src->data == NULL || src->rows * src->cols != data_size) {throw std::invalid_argument("[matrix.set_data] invalid arguments.");}
-    src->data = data;
+    for(int i = 0; i < src->rows; i++) {
+        for(int j = 0; j < src->cols; j++) {
+            src->data[i * src->cols + j] = data[i * src->cols + j];
+        }
+    }
     return 1;
 }
 
