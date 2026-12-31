@@ -58,3 +58,10 @@ tests/*_embeddings_ref.txt
 
 .venv/
 venv/
+
+# Build output and local files
+/inference_engine
+.DS_Store
+.vscode/
+weights/*.safetensors
+weights/*.part

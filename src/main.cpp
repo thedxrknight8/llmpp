@@ -10,7 +10,7 @@ using Seconds = std::chrono::duration<double>;
 
 const int NUM_HEADS = 12;
 const int EOS_TOKEN = 50256;
-const int MAX_TOKENS = 25;
+const int MAX_TOKENS = 50;
 
 int main(void) {
     Loader loader("weights/model.safetensors");
@@ -19,7 +19,7 @@ int main(void) {
     auto tokenizer = engine.get();
     auto enc = tokenizer.register_gpt2();
 
-    std::string prompt = "Hey GPT!";
+    std::string prompt = "What are large-language models?";
     int last_token = 0;
 
     TimePoint end;
@@ -69,7 +69,7 @@ int main(void) {
     }
     
     printf("\n\nElapsed Prefill Time (sec): %f\n", PREFILL);
-    printf("\nTTFT (sec): %f\n", TTFT);
+    printf("TTFT (sec): %f\n", TTFT);
     if(generated > 1) {
         TBT = Seconds(last_token_time - first_token_time).count();
         printf("TBT (sec): %f", TBT / (generated - 1));
